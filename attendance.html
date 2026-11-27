@@ -1,0 +1,1229 @@
+<!-- تسجيل ومتابعة الحضور والانصراف -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الحضور والانصراف - نظام إدارة شؤون الموظفين</title>
+    <!-- رابط Bootstrap للتصميم المتجاوب -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- أيقونات Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- الأنماط المخصصة -->
+    <style>
+        :root {
+            --primary-color: #1976D2;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background-color: var(--primary-color) !important;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #1565C0;
+            border-color: #1565C0;
+        }
+        
+        .attendance-card {
+            transition: transform 0.3s;
+        }
+        
+        .attendance-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box .form-control {
+            padding-right: 40px;
+            border-radius: 20px;
+        }
+        
+        .search-box .search-icon {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            color: var(--secondary-color);
+        }
+        
+        .date-filter {
+            border-radius: 20px;
+        }
+        
+        .check-in {
+            color: var(--success-color);
+        }
+        
+        .check-out {
+            color: var(--danger-color);
+        }
+        
+        .attendance-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 5px;
+        }
+        
+        .status-present {
+            background-color: var(--success-color);
+        }
+        
+        .status-absent {
+            background-color: var(--danger-color);
+        }
+        
+        .status-late {
+            background-color: var(--warning-color);
+        }
+        
+        .status-half-day {
+            background-color: var(--info-color);
+        }
+        
+        @media (max-width: 768px) {
+            .filters-row {
+                flex-direction: column;
+            }
+            
+            .search-box, .date-filter-container {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="css/modern.css">
+</head>
+<body>
+    <!-- شريط التنقل العلوي -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">نظام إدارة شؤون الموظفين</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">لوحة التحكم</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="employees.html">الموظفين</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="attendance.html">الحضور والانصراف</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="vacations.html">الإجازات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="departments.html">الأقسام</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <div class="dropdown">
+                        <a class="btn btn-outline-light dropdown-toggle" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i>
+                            <span id="currentUserName">مستخدم</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="profile.html">الملف الشخصي</a></li>
+                            <li><a class="dropdown-item" href="settings.html">الإعدادات</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logoutBtn">تسجيل الخروج</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="container mt-4">
+        <!-- عنوان الصفحة وأزرار الإجراءات -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h2>الحضور والانصراف</h2>
+                <p class="text-muted">إدارة سجلات الحضور والانصراف للموظفين</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <button class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#checkInModal">
+                    <i class="bi bi-box-arrow-in-right"></i> تسجيل حضور
+                </button>
+                <button class="btn btn-danger me-2" data-bs-toggle="modal" data-bs-target="#checkOutModal">
+                    <i class="bi bi-box-arrow-left"></i> تسجيل انصراف
+                </button>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exportModal">
+                    <i class="bi bi-file-earmark-arrow-down"></i> تصدير التقرير
+                </button>
+            </div>
+        </div>
+
+        <!-- بطاقة الملخص -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 col-sm-6 mb-3 mb-md-0">
+                        <div class="text-center">
+                            <h6 class="text-muted">الحضور اليوم</h6>
+                            <h2 id="todayAttendanceCount">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3 mb-md-0">
+                        <div class="text-center">
+                            <h6 class="text-muted">الغياب اليوم</h6>
+                            <h2 id="todayAbsenceCount">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3 mb-md-0">
+                        <div class="text-center">
+                            <h6 class="text-muted">متأخرين اليوم</h6>
+                            <h2 id="todayLateCount">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="text-center">
+                            <h6 class="text-muted">إجمالي الموظفين</h6>
+                            <h2 id="totalEmployeesCount">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- فلاتر البحث -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center filters-row">
+                    <div class="col-md-4 mb-md-0">
+                        <div class="search-box">
+                            <input type="text" class="form-control" id="searchInput" placeholder="البحث عن موظف...">
+                            <i class="bi bi-search search-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-md-0 date-filter-container">
+                        <input type="date" class="form-control date-filter" id="dateFilter">
+                    </div>
+                    <div class="col-md-3 mb-md-0">
+                        <select class="form-select" id="statusFilter">
+                            <option value="">جميع الحالات</option>
+                            <option value="present">حاضر</option>
+                            <option value="absent">غائب</option>
+                            <option value="late">متأخر</option>
+                            <option value="half-day">نصف يوم</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 text-md-end">
+                        <button class="btn btn-outline-primary" id="resetFiltersBtn">
+                            <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- جدول الحضور -->
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>الموظف</th>
+                                <th>الرقم الوظيفي</th>
+                                <th>التاريخ</th>
+                                <th>وقت الحضور</th>
+                                <th>وقت الانصراف</th>
+                                <th>ساعات العمل</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTable">
+                            <!-- سيتم ملء هذا الجدول من JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- ترقيم الصفحات -->
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center" id="pagination">
+                        <!-- سيتم ملء ترقيم الصفحات من JavaScript -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل الحضور -->
+    <div class="modal fade" id="checkInModal" tabindex="-1" aria-labelledby="checkInModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="checkInModalLabel">تسجيل حضور</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="checkInForm">
+                        <div class="mb-3">
+                            <label for="checkInEmployeeId" class="form-label">الرقم الوظيفي</label>
+                            <select class="form-select" id="checkInEmployeeId" required>
+                                <option value="">اختر الموظف</option>
+                                <!-- سيتم ملء هذه القائمة من JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="checkInDate" class="form-label">التاريخ</label>
+                            <input type="date" class="form-control" id="checkInDate" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="checkInTime" class="form-label">وقت الحضور</label>
+                            <input type="time" class="form-control" id="checkInTime" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="checkInNotes" class="form-label">ملاحظات</label>
+                            <textarea class="form-control" id="checkInNotes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-success" id="saveCheckInBtn">تسجيل الحضور</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل الانصراف -->
+    <div class="modal fade" id="checkOutModal" tabindex="-1" aria-labelledby="checkOutModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="checkOutModalLabel">تسجيل انصراف</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="checkOutForm">
+                        <div class="mb-3">
+                            <label for="checkOutEmployeeId" class="form-label">الرقم الوظيفي</label>
+                            <select class="form-select" id="checkOutEmployeeId" required>
+                                <option value="">اختر الموظف</option>
+                                <!-- سيتم ملء هذه القائمة من JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="checkOutDate" class="form-label">التاريخ</label>
+                            <input type="date" class="form-control" id="checkOutDate" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="checkOutTime" class="form-label">وقت الانصراف</label>
+                            <input type="time" class="form-control" id="checkOutTime" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="checkOutNotes" class="form-label">ملاحظات</label>
+                            <textarea class="form-control" id="checkOutNotes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-danger" id="saveCheckOutBtn">تسجيل الانصراف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تصدير التقرير -->
+    <div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exportModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exportModalLabel">تصدير تقرير الحضور</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="exportForm">
+                        <div class="mb-3">
+                            <label for="exportStartDate" class="form-label">تاريخ البداية</label>
+                            <input type="date" class="form-control" id="exportStartDate" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="exportEndDate" class="form-label">تاريخ النهاية</label>
+                            <input type="date" class="form-control" id="exportEndDate" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="exportEmployeeId" class="form-label">الموظف</label>
+                            <select class="form-select" id="exportEmployeeId">
+                                <option value="">جميع الموظفين</option>
+                                <!-- سيتم ملء هذه القائمة من JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="exportFormat" class="form-label">صيغة التصدير</label>
+                            <select class="form-select" id="exportFormat" required>
+                                <option value="excel">Excel</option>
+                                <option value="pdf">PDF</option>
+                                <option value="csv">CSV</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" id="exportReportBtn">تصدير</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل سجل الحضور -->
+    <div class="modal fade" id="editAttendanceModal" tabindex="-1" aria-labelledby="editAttendanceModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editAttendanceModalLabel">تعديل سجل الحضور</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editAttendanceForm">
+                        <input type="hidden" id="editAttendanceId">
+                        
+                        <div class="mb-3">
+                            <label for="editAttendanceEmployeeName" class="form-label">اسم الموظف</label>
+                            <input type="text" class="form-control" id="editAttendanceEmployeeName" readonly>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editAttendanceDate" class="form-label">التاريخ</label>
+                            <input type="date" class="form-control" id="editAttendanceDate" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editAttendanceCheckIn" class="form-label">وقت الحضور</label>
+                            <input type="time" class="form-control" id="editAttendanceCheckIn">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editAttendanceCheckOut" class="form-label">وقت الانصراف</label>
+                            <input type="time" class="form-control" id="editAttendanceCheckOut">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editAttendanceStatus" class="form-label">الحالة</label>
+                            <select class="form-select" id="editAttendanceStatus" required>
+                                <option value="present">حاضر</option>
+                                <option value="absent">غائب</option>
+                                <option value="late">متأخر</option>
+                                <option value="half-day">نصف يوم</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="editAttendanceNotes" class="form-label">ملاحظات</label>
+                            <textarea class="form-control" id="editAttendanceNotes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" id="updateAttendanceBtn">تحديث</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مكتبات JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // التحقق من تسجيل الدخول
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!currentUser) {
+                // إعادة التوجيه إلى صفحة تسجيل الدخول إذا لم يكن المستخدم مسجل الدخول
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // عرض اسم المستخدم الحالي
+            document.getElementById('currentUserName').textContent = currentUser.name || currentUser.username;
+            
+            // معالجة زر تسجيل الخروج
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                // مسح بيانات الجلسة
+                sessionStorage.removeItem('currentUser');
+                // إعادة التوجيه إلى صفحة تسجيل الدخول
+                window.location.href = 'login.html';
+            });
+            
+            // إعداد بيانات افتراضية إذا لم تكن موجودة
+            initializeDefaultData();
+            
+            // ملء قوائم الموظفين
+            populateEmployeeLists();
+            
+            // تعيين التاريخ الحالي في حقول التاريخ
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('checkInDate').value = today;
+            document.getElementById('checkOutDate').value = today;
+            document.getElementById('dateFilter').value = today;
+            
+            // تعيين الوقت الحالي في حقول الوقت
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const currentTime = `${hours}:${minutes}`;
+            document.getElementById('checkInTime').value = currentTime;
+            document.getElementById('checkOutTime').value = currentTime;
+            
+            // تحديث إحصائيات الحضور
+            updateAttendanceStats();
+            
+            // عرض سجلات الحضور
+            displayAttendanceRecords();
+            
+            // معالجة البحث والفلترة
+            document.getElementById('searchInput').addEventListener('input', function() {
+                displayAttendanceRecords();
+            });
+            
+            document.getElementById('dateFilter').addEventListener('change', function() {
+                displayAttendanceRecords();
+            });
+            
+            document.getElementById('statusFilter').addEventListener('change', function() {
+                displayAttendanceRecords();
+            });
+            
+            document.getElementById('resetFiltersBtn').addEventListener('click', function() {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('dateFilter').value = today;
+                document.getElementById('statusFilter').value = '';
+                displayAttendanceRecords();
+            });
+            
+            // معالجة تسجيل الحضور
+            document.getElementById('saveCheckInBtn').addEventListener('click', function() {
+                saveCheckIn();
+            });
+            
+            // معالجة تسجيل الانصراف
+            document.getElementById('saveCheckOutBtn').addEventListener('click', function() {
+                saveCheckOut();
+            });
+            
+            // معالجة تصدير التقرير
+            document.getElementById('exportReportBtn').addEventListener('click', function() {
+                exportAttendanceReport();
+            });
+            
+            // معالجة تحديث سجل الحضور
+            document.getElementById('updateAttendanceBtn').addEventListener('click', function() {
+                updateAttendanceRecord();
+            });
+        });
+        
+        // إعداد بيانات افتراضية
+        function initializeDefaultData() {
+            // إعداد بيانات الموظفين الافتراضية إذا لم تكن موجودة
+            if (!localStorage.getItem('employees')) {
+                const defaultEmployees = [
+                    {
+                        id: 1,
+                        name: "أحمد محمد",
+                        employeeId: "EMP001",
+                        city: "الرياض",
+                        department: "تكنولوجيا المعلومات",
+                        registrationDate: "2023-05-15",
+                        email: "ahmed@example.com",
+                        salary: 5000,
+                        age: 30,
+                        active: true
+                    },
+                    {
+                        id: 2,
+                        name: "سارة أحمد",
+                        employeeId: "EMP002",
+                        city: "جدة",
+                        department: "الموارد البشرية",
+                        registrationDate: "2023-05-18",
+                        email: "sara@example.com",
+                        salary: 4500,
+                        age: 28,
+                        active: true
+                    },
+                    {
+                        id: 3,
+                        name: "محمد علي",
+                        employeeId: "EMP003",
+                        city: "الدمام",
+                        department: "المالية",
+                        registrationDate: "2023-05-20",
+                        email: "mohammed@example.com",
+                        salary: 6000,
+                        age: 35,
+                        active: true
+                    }
+                ];
+                localStorage.setItem('employees', JSON.stringify(defaultEmployees));
+            }
+            
+            // إعداد بيانات الحضور الافتراضية إذا لم تكن موجودة
+            if (!localStorage.getItem('attendance')) {
+                const today = new Date().toISOString().split('T')[0];
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = yesterday.toISOString().split('T')[0];
+                
+                const defaultAttendance = [
+                    {
+                        id: 1,
+                        employeeId: "EMP001",
+                        employeeName: "أحمد محمد",
+                        date: today,
+                        checkIn: "08:30",
+                        checkOut: "17:00",
+                        status: "present",
+                        notes: ""
+                    },
+                    {
+                        id: 2,
+                        employeeId: "EMP002",
+                        employeeName: "سارة أحمد",
+                        date: today,
+                        checkIn: "09:15",
+                        checkOut: "",
+                        status: "late",
+                        notes: "تأخر بسبب الازدحام المروري"
+                    },
+                    {
+                        id: 3,
+                        employeeId: "EMP003",
+                        employeeName: "محمد علي",
+                        date: today,
+                        checkIn: "",
+                        checkOut: "",
+                        status: "absent",
+                        notes: "إجازة مرضية"
+                    },
+                    {
+                        id: 4,
+                        employeeId: "EMP001",
+                        employeeName: "أحمد محمد",
+                        date: yesterdayStr,
+                        checkIn: "08:00",
+                        checkOut: "16:30",
+                        status: "present",
+                        notes: ""
+                    },
+                    {
+                        id: 5,
+                        employeeId: "EMP002",
+                        employeeName: "سارة أحمد",
+                        date: yesterdayStr,
+                        checkIn: "08:15",
+                        checkOut: "16:45",
+                        status: "present",
+                        notes: ""
+                    }
+                ];
+                localStorage.setItem('attendance', JSON.stringify(defaultAttendance));
+            }
+        }
+        
+        // ملء قوائم الموظفين
+        function populateEmployeeLists() {
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const checkInEmployeeId = document.getElementById('checkInEmployeeId');
+            const checkOutEmployeeId = document.getElementById('checkOutEmployeeId');
+            const exportEmployeeId = document.getElementById('exportEmployeeId');
+            
+            // مسح القوائم
+            checkInEmployeeId.innerHTML = '<option value="">اختر الموظف</option>';
+            checkOutEmployeeId.innerHTML = '<option value="">اختر الموظف</option>';
+            exportEmployeeId.innerHTML = '<option value="">جميع الموظفين</option>';
+            
+            // إضافة الموظفين النشطين فقط إلى القوائم
+            employees.filter(emp => emp.active).forEach(employee => {
+                // إضافة إلى قائمة تسجيل الحضور
+                const checkInOption = document.createElement('option');
+                checkInOption.value = employee.employeeId;
+                checkInOption.textContent = `${employee.name} (${employee.employeeId})`;
+                checkInEmployeeId.appendChild(checkInOption);
+                
+                // إضافة إلى قائمة تسجيل الانصراف
+                const checkOutOption = document.createElement('option');
+                checkOutOption.value = employee.employeeId;
+                checkOutOption.textContent = `${employee.name} (${employee.employeeId})`;
+                checkOutEmployeeId.appendChild(checkOutOption);
+                
+                // إضافة إلى قائمة تصدير التقرير
+                const exportOption = document.createElement('option');
+                exportOption.value = employee.employeeId;
+                exportOption.textContent = `${employee.name} (${employee.employeeId})`;
+                exportEmployeeId.appendChild(exportOption);
+            });
+        }
+        
+        // تحديث إحصائيات الحضور
+        function updateAttendanceStats() {
+            const attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const today = new Date().toISOString().split('T')[0];
+            
+            // عدد الموظفين النشطين
+            const activeEmployees = employees.filter(emp => emp.active).length;
+            document.getElementById('totalEmployeesCount').textContent = activeEmployees;
+            
+            // سجلات اليوم
+            const todayRecords = attendance.filter(record => record.date === today);
+            
+            // عدد الحضور اليوم
+            const presentCount = todayRecords.filter(record => record.status === 'present').length;
+            document.getElementById('todayAttendanceCount').textContent = presentCount;
+            
+            // عدد الغياب اليوم
+            const absentCount = todayRecords.filter(record => record.status === 'absent').length;
+            document.getElementById('todayAbsenceCount').textContent = absentCount;
+            
+            // عدد المتأخرين اليوم
+            const lateCount = todayRecords.filter(record => record.status === 'late').length;
+            document.getElementById('todayLateCount').textContent = lateCount;
+        }
+        
+        // عرض سجلات الحضور
+        function displayAttendanceRecords(page = 1) {
+            const attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+            const tableBody = document.getElementById('attendanceTable');
+            const recordsPerPage = 10;
+            
+            // الحصول على قيم البحث والفلترة
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            const dateFilter = document.getElementById('dateFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            // تصفية السجلات
+            const filteredRecords = attendance.filter(record => {
+                // تصفية حسب البحث
+                const matchesSearch = 
+                    record.employeeName.toLowerCase().includes(searchValue) ||
+                    record.employeeId.toLowerCase().includes(searchValue);
+                
+                // تصفية حسب التاريخ
+                const matchesDate = !dateFilter || record.date === dateFilter;
+                
+                // تصفية حسب الحالة
+                const matchesStatus = !statusFilter || record.status === statusFilter;
+                
+                return matchesSearch && matchesDate && matchesStatus;
+            });
+            
+            // ترتيب السجلات حسب التاريخ (الأحدث أولاً) ثم حسب وقت الحضور
+            filteredRecords.sort((a, b) => {
+                if (a.date !== b.date) {
+                    return new Date(b.date) - new Date(a.date);
+                }
+                
+                if (!a.checkIn) return 1;
+                if (!b.checkIn) return -1;
+                
+                return a.checkIn.localeCompare(b.checkIn);
+            });
+            
+            // حساب عدد الصفحات
+            const totalPages = Math.ceil(filteredRecords.length / recordsPerPage);
+            
+            // التأكد من أن رقم الصفحة صالح
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+            
+            // حساب مؤشرات السجلات للصفحة الحالية
+            const startIndex = (page - 1) * recordsPerPage;
+            const endIndex = Math.min(startIndex + recordsPerPage, filteredRecords.length);
+            
+            // الحصول على سجلات الصفحة الحالية
+            const pageRecords = filteredRecords.slice(startIndex, endIndex);
+            
+            // مسح الجدول
+            tableBody.innerHTML = '';
+            
+            // إضافة السجلات إلى الجدول
+            pageRecords.forEach((record, index) => {
+                const row = document.createElement('tr');
+                
+                // حساب ساعات العمل
+                let workHours = '';
+                if (record.checkIn && record.checkOut) {
+                    const checkInTime = new Date(`2000-01-01T${record.checkIn}`);
+                    const checkOutTime = new Date(`2000-01-01T${record.checkOut}`);
+                    const diffMs = checkOutTime - checkInTime;
+                    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                    workHours = `${diffHours}:${String(diffMinutes).padStart(2, '0')}`;
+                }
+                
+                // تحديد نص وصنف الحالة
+                let statusText = '';
+                let statusClass = '';
+                switch (record.status) {
+                    case 'present':
+                        statusText = 'حاضر';
+                        statusClass = 'status-present';
+                        break;
+                    case 'absent':
+                        statusText = 'غائب';
+                        statusClass = 'status-absent';
+                        break;
+                    case 'late':
+                        statusText = 'متأخر';
+                        statusClass = 'status-late';
+                        break;
+                    case 'half-day':
+                        statusText = 'نصف يوم';
+                        statusClass = 'status-half-day';
+                        break;
+                }
+                
+                row.innerHTML = `
+                    <td>${record.employeeName}</td>
+                    <td>${record.employeeId}</td>
+                    <td>${formatDate(record.date)}</td>
+                    <td class="check-in">${record.checkIn || '-'}</td>
+                    <td class="check-out">${record.checkOut || '-'}</td>
+                    <td>${workHours || '-'}</td>
+                    <td><span class="attendance-status ${statusClass}"></span> ${statusText}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="editAttendanceModal(${record.id})">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // إذا لم يكن هناك سجلات
+            if (pageRecords.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="8" class="text-center py-3">لا توجد سجلات مطابقة للبحث</td>';
+                tableBody.appendChild(row);
+            }
+            
+            // تحديث ترقيم الصفحات
+            updatePagination(page, totalPages);
+        }
+        
+        // تحديث ترقيم الصفحات
+        function updatePagination(currentPage, totalPages) {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            
+            // إذا لم يكن هناك صفحات
+            if (totalPages === 0) {
+                return;
+            }
+            
+            // زر الصفحة السابقة
+            const prevItem = document.createElement('li');
+            prevItem.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prevItem.innerHTML = `
+                <a class="page-link" href="#" onclick="displayAttendanceRecords(${currentPage - 1}); return false;" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            `;
+            pagination.appendChild(prevItem);
+            
+            // أزرار الصفحات
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const pageItem = document.createElement('li');
+                pageItem.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                pageItem.innerHTML = `
+                    <a class="page-link" href="#" onclick="displayAttendanceRecords(${i}); return false;">${i}</a>
+                `;
+                pagination.appendChild(pageItem);
+            }
+            
+            // زر الصفحة التالية
+            const nextItem = document.createElement('li');
+            nextItem.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            nextItem.innerHTML = `
+                <a class="page-link" href="#" onclick="displayAttendanceRecords(${currentPage + 1}); return false;" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            `;
+            pagination.appendChild(nextItem);
+        }
+        
+        // تنسيق التاريخ
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+        
+        // تسجيل الحضور
+        function saveCheckIn() {
+            // الحصول على بيانات النموذج
+            const employeeId = document.getElementById('checkInEmployeeId').value;
+            const date = document.getElementById('checkInDate').value;
+            const checkInTime = document.getElementById('checkInTime').value;
+            const notes = document.getElementById('checkInNotes').value;
+            
+            // التحقق من صحة البيانات
+            if (!employeeId || !date || !checkInTime) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // الحصول على الموظف
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const employee = employees.find(emp => emp.employeeId === employeeId);
+            
+            if (!employee) {
+                alert('الموظف غير موجود');
+                return;
+            }
+            
+            // الحصول على سجلات الحضور
+            const attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+            
+            // التحقق من عدم وجود سجل حضور للموظف في نفس اليوم
+            const existingRecord = attendance.find(record => 
+                record.employeeId === employeeId && record.date === date
+            );
+            
+            if (existingRecord) {
+                // تحديث سجل موجود
+                existingRecord.checkIn = checkInTime;
+                
+                // تحديد الحالة بناءً على وقت الحضور
+                const checkInHour = parseInt(checkInTime.split(':')[0]);
+                const checkInMinute = parseInt(checkInTime.split(':')[1]);
+                
+                if (checkInHour > 9 || (checkInHour === 9 && checkInMinute > 0)) {
+                    existingRecord.status = 'late';
+                } else {
+                    existingRecord.status = 'present';
+                }
+                
+                if (notes) {
+                    existingRecord.notes = notes;
+                }
+            } else {
+                // إنشاء سجل جديد
+                const newId = attendance.length > 0 ? Math.max(...attendance.map(record => record.id)) + 1 : 1;
+                
+                // تحديد الحالة بناءً على وقت الحضور
+                const checkInHour = parseInt(checkInTime.split(':')[0]);
+                const checkInMinute = parseInt(checkInTime.split(':')[1]);
+                
+                let status = 'present';
+                if (checkInHour > 9 || (checkInHour === 9 && checkInMinute > 0)) {
+                    status = 'late';
+                }
+                
+                const newRecord = {
+                    id: newId,
+                    employeeId,
+                    employeeName: employee.name,
+                    date,
+                    checkIn: checkInTime,
+                    checkOut: '',
+                    status,
+                    notes
+                };
+                
+                attendance.push(newRecord);
+            }
+            
+            // حفظ التغييرات
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            
+            // إضافة نشاط جديد
+            addActivity('attendance', 'تسجيل حضور', `تم تسجيل حضور: ${employee.name}`);
+            
+            // إغلاق النافذة
+            const checkInModal = bootstrap.Modal.getInstance(document.getElementById('checkInModal'));
+            checkInModal.hide();
+            
+            // مسح النموذج
+            document.getElementById('checkInForm').reset();
+            
+            // تحديث إحصائيات الحضور
+            updateAttendanceStats();
+            
+            // تحديث عرض سجلات الحضور
+            displayAttendanceRecords();
+        }
+        
+        // تسجيل الانصراف
+        function saveCheckOut() {
+            // الحصول على بيانات النموذج
+            const employeeId = document.getElementById('checkOutEmployeeId').value;
+            const date = document.getElementById('checkOutDate').value;
+            const checkOutTime = document.getElementById('checkOutTime').value;
+            const notes = document.getElementById('checkOutNotes').value;
+            
+            // التحقق من صحة البيانات
+            if (!employeeId || !date || !checkOutTime) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // الحصول على الموظف
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const employee = employees.find(emp => emp.employeeId === employeeId);
+            
+            if (!employee) {
+                alert('الموظف غير موجود');
+                return;
+            }
+            
+            // الحصول على سجلات الحضور
+            const attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+            
+            // البحث عن سجل الحضور للموظف في نفس اليوم
+            const existingRecord = attendance.find(record => 
+                record.employeeId === employeeId && record.date === date
+            );
+            
+            if (existingRecord) {
+                // التحقق من أن وقت الانصراف بعد وقت الحضور
+                if (existingRecord.checkIn && checkOutTime <= existingRecord.checkIn) {
+                    alert('يجب أن يكون وقت الانصراف بعد وقت الحضور');
+                    return;
+                }
+                
+                // تحديث سجل موجود
+                existingRecord.checkOut = checkOutTime;
+                
+                if (notes && !existingRecord.notes) {
+                    existingRecord.notes = notes;
+                } else if (notes) {
+                    existingRecord.notes += ` | ${notes}`;
+                }
+            } else {
+                // إنشاء سجل جديد
+                const newId = attendance.length > 0 ? Math.max(...attendance.map(record => record.id)) + 1 : 1;
+                
+                const newRecord = {
+                    id: newId,
+                    employeeId,
+                    employeeName: employee.name,
+                    date,
+                    checkIn: '',
+                    checkOut: checkOutTime,
+                    status: 'present',
+                    notes
+                };
+                
+                attendance.push(newRecord);
+            }
+            
+            // حفظ التغييرات
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            
+            // إضافة نشاط جديد
+            addActivity('attendance', 'تسجيل انصراف', `تم تسجيل انصراف: ${employee.name}`);
+            
+            // إغلاق النافذة
+            const checkOutModal = bootstrap.Modal.getInstance(document.getElementById('checkOutModal'));
+            checkOutModal.hide();
+            
+            // مسح النموذج
+            document.getElementById('checkOutForm').reset();
+            
+            // تحديث عرض سجلات الحضور
+            displayAttendanceRecords();
+        }
+        
+        // فتح نافذة تعديل سجل الحضور
+        function editAttendanceModal(id) {
+            const attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+            const record = attendance.find(rec => rec.id === id);
+            
+            if (!record) {
+                alert('السجل غير موجود');
+                return;
+            }
+            
+            // ملء النموذج ببيانات السجل
+            document.getElementById('editAttendanceId').value = record.id;
+            document.getElementById('editAttendanceEmployeeName').value = record.employeeName;
+            document.getElementById('editAttendanceDate').value = record.date;
+            document.getElementById('editAttendanceCheckIn').value = record.checkIn || '';
+            document.getElementById('editAttendanceCheckOut').value = record.checkOut || '';
+            document.getElementById('editAttendanceStatus').value = record.status;
+            document.getElementById('editAttendanceNotes').value = record.notes || '';
+            
+            // فتح النافذة
+            const editModal = new bootstrap.Modal(document.getElementById('editAttendanceModal'));
+            editModal.show();
+        }
+        
+        // تحديث سجل الحضور
+        function updateAttendanceRecord() {
+            // الحصول على بيانات النموذج
+            const id = parseInt(document.getElementById('editAttendanceId').value);
+            const date = document.getElementById('editAttendanceDate').value;
+            const checkIn = document.getElementById('editAttendanceCheckIn').value;
+            const checkOut = document.getElementById('editAttendanceCheckOut').value;
+            const status = document.getElementById('editAttendanceStatus').value;
+            const notes = document.getElementById('editAttendanceNotes').value;
+            
+            // التحقق من صحة البيانات
+            if (!date || !status) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // التحقق من أن وقت الانصراف بعد وقت الحضور
+            if (checkIn && checkOut && checkOut <= checkIn) {
+                alert('يجب أن يكون وقت الانصراف بعد وقت الحضور');
+                return;
+            }
+            
+            // الحصول على سجلات الحضور
+            const attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+            
+            // البحث عن السجل
+            const recordIndex = attendance.findIndex(rec => rec.id === id);
+            
+            if (recordIndex === -1) {
+                alert('السجل غير موجود');
+                return;
+            }
+            
+            // تحديث السجل
+            attendance[recordIndex] = {
+                ...attendance[recordIndex],
+                date,
+                checkIn,
+                checkOut,
+                status,
+                notes
+            };
+            
+            // حفظ التغييرات
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            
+            // إضافة نشاط جديد
+            addActivity('attendance', 'تحديث سجل حضور', `تم تحديث سجل حضور: ${attendance[recordIndex].employeeName}`);
+            
+            // إغلاق النافذة
+            const editModal = bootstrap.Modal.getInstance(document.getElementById('editAttendanceModal'));
+            editModal.hide();
+            
+            // تحديث إحصائيات الحضور
+            updateAttendanceStats();
+            
+            // تحديث عرض سجلات الحضور
+            displayAttendanceRecords();
+        }
+        
+        // تصدير تقرير الحضور
+        function exportAttendanceReport() {
+            // الحصول على بيانات النموذج
+            const startDate = document.getElementById('exportStartDate').value;
+            const endDate = document.getElementById('exportEndDate').value;
+            const employeeId = document.getElementById('exportEmployeeId').value;
+            const format = document.getElementById('exportFormat').value;
+            
+            // التحقق من صحة البيانات
+            if (!startDate || !endDate || !format) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // التحقق من أن تاريخ البداية قبل تاريخ النهاية
+            if (startDate > endDate) {
+                alert('يجب أن يكون تاريخ البداية قبل تاريخ النهاية');
+                return;
+            }
+            
+            // في تطبيق حقيقي، هنا سيتم تصدير التقرير
+            // لكن في هذا المثال، سنعرض رسالة فقط
+            
+            // إغلاق النافذة
+            const exportModal = bootstrap.Modal.getInstance(document.getElementById('exportModal'));
+            exportModal.hide();
+            
+            // عرض رسالة نجاح
+            alert(`تم تصدير تقرير الحضور بنجاح بصيغة ${format.toUpperCase()}`);
+            
+            // مسح النموذج
+            document.getElementById('exportForm').reset();
+        }
+        
+        // إضافة نشاط جديد
+        function addActivity(type, action, details) {
+            const activities = JSON.parse(localStorage.getItem('activities')) || [];
+            
+            // إنشاء نشاط جديد
+            const newActivity = {
+                id: activities.length > 0 ? Math.max(...activities.map(act => act.id)) + 1 : 1,
+                type,
+                action,
+                details,
+                timestamp: new Date().toISOString()
+            };
+            
+            // إضافة النشاط إلى القائمة
+            activities.push(newActivity);
+            
+            // الاحتفاظ بآخر 100 نشاط فقط
+            if (activities.length > 100) {
+                activities.shift();
+            }
+            
+            // حفظ التغييرات
+            localStorage.setItem('activities', JSON.stringify(activities));
+        }
+    </script>
+</body>
+</html>

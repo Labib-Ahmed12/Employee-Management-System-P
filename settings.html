@@ -1,0 +1,69 @@
+<!-- إعدادات النظام والمظهر والنسخ الاحتياطي -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إعدادات النظام - نظام شؤون الموظفين</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="settings.css">
+
+    <link rel="stylesheet" href="css/modern.css">
+</head>
+<body class="settings-page">
+  <header class="settings-topbar">
+    <a class="brand" href="dashboard.html">نظام شؤون الموظفين</a>
+    <nav aria-label="التنقل الرئيسي">
+      <a href="dashboard.html">لوحة التحكم</a>
+      <a href="employees.html">الموظفون</a>
+      <a href="attendance.html">الحضور</a>
+      <a href="vacations.html">الإجازات</a>
+      <a href="departments.html">الأقسام</a>
+      <a class="active" href="settings.html">الإعدادات</a>
+    </nav>
+    <button id="logoutBtn" class="ghost-btn" type="button">تسجيل الخروج</button>
+  </header>
+
+  <main class="settings-shell">
+    <section class="settings-hero">
+      <div>
+        <span class="eyebrow">مركز التحكم</span>
+        <h1>إعدادات النظام</h1>
+        <p>خصص تجربة الاستخدام واحفظ نسخة من بياناتك قبل أي تغيير.</p>
+      </div>
+      <div class="status-pill"><span></span> الحفظ المحلي مفعّل</div>
+    </section>
+
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+    <form id="settingsForm" class="settings-grid">
+      <section class="settings-card">
+        <div class="card-heading"><span class="icon">◈</span><div><h2>هوية النظام</h2><p>المعلومات التي تظهر في العناوين والتقارير.</p></div></div>
+        <label>اسم المنشأة<input id="companyName" name="companyName" type="text" maxlength="80" placeholder="اسم المنشأة"></label>
+        <label>البريد الإلكتروني<input id="companyEmail" name="companyEmail" type="email" placeholder="name@example.com"></label>
+        <label>رقم الهاتف<input id="companyPhone" name="companyPhone" type="tel" placeholder="05xxxxxxxx"></label>
+      </section>
+
+      <section class="settings-card">
+        <div class="card-heading"><span class="icon">◐</span><div><h2>المظهر واللغة</h2><p>تحكم في طريقة عرض النظام على الهاتف والكمبيوتر.</p></div></div>
+        <label>لغة الواجهة<select id="language" name="language"><option value="ar">العربية</option><option value="en">English (قريباً)</option></select></label>
+        <label>نمط العرض<select id="theme" name="theme"><option value="light">فاتح</option><option value="dark">داكن</option><option value="system">حسب الجهاز</option></select></label>
+        <label class="switch-row"><span><strong>إظهار الحركات</strong><small>حركات بسيطة لتحسين وضوح التفاعل.</small></span><input id="motion" name="motion" type="checkbox" checked><i></i></label>
+      </section>
+
+      <section class="settings-card wide-card">
+        <div class="card-heading"><span class="icon">⇄</span><div><h2>النسخ الاحتياطي والاستعادة</h2><p>النسخ الاحتياطي يحفظ بيانات النظام الموجودة في هذا المتصفح بصيغة JSON.</p></div></div>
+        <div class="action-row"><button id="backupBtn" class="primary-btn" type="button">تنزيل نسخة احتياطية</button><label class="upload-btn" for="restoreFile">استعادة نسخة<button type="button" tabindex="-1">اختيار ملف</button></label><input id="restoreFile" type="file" accept="application/json,.json" hidden></div>
+        <div class="backup-meta"><span>آخر نسخة: <strong id="lastBackup">لم يتم إنشاء نسخة بعد</strong></span><span>العناصر المحفوظة: <strong id="recordsCount">—</strong></span></div>
+      </section>
+
+      <section class="settings-card danger-card wide-card">
+        <div class="card-heading"><span class="icon">!</span><div><h2>منطقة الصيانة</h2><p>هذه الإجراءات تؤثر في بيانات المتصفح الحالي فقط.</p></div></div>
+        <div class="action-row"><button id="seedBtn" class="secondary-btn" type="button">إعادة البيانات التجريبية</button><button id="clearBtn" class="danger-btn" type="button">مسح بيانات النظام</button></div>
+      </section>
+      <div class="form-actions"><button class="primary-btn" type="submit">حفظ الإعدادات</button><a class="cancel-link" href="dashboard.html">العودة للوحة التحكم</a></div>
+    </form>
+  </main>
+  <script src="settings.js"></script>
+</body>
+</html>

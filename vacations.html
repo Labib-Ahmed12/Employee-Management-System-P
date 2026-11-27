@@ -1,0 +1,1366 @@
+<!-- إدارة طلبات الإجازات ومتابعتها -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الإجازات - نظام إدارة شؤون الموظفين</title>
+    <!-- رابط Bootstrap للتصميم المتجاوب -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- أيقونات Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- الأنماط المخصصة -->
+    <style>
+        :root {
+            --primary-color: #1976D2;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .navbar {
+            background-color: var(--primary-color) !important;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #1565C0;
+            border-color: #1565C0;
+        }
+        
+        .vacation-card {
+            transition: transform 0.3s;
+        }
+        
+        .vacation-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box .form-control {
+            padding-right: 40px;
+            border-radius: 20px;
+        }
+        
+        .search-box .search-icon {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            color: var(--secondary-color);
+        }
+        
+        .date-filter {
+            border-radius: 20px;
+        }
+        
+        .vacation-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 5px;
+        }
+        
+        .status-pending {
+            background-color: var(--warning-color);
+        }
+        
+        .status-approved {
+            background-color: var(--success-color);
+        }
+        
+        .status-rejected {
+            background-color: var(--danger-color);
+        }
+        
+        .status-cancelled {
+            background-color: var(--secondary-color);
+        }
+        
+        .vacation-type-badge {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 10px;
+        }
+        
+        .vacation-type-annual {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+        
+        .vacation-type-sick {
+            background-color: #ffebee;
+            color: #b71c1c;
+        }
+        
+        .vacation-type-emergency {
+            background-color: #fff8e1;
+            color: #ff6f00;
+        }
+        
+        .vacation-type-unpaid {
+            background-color: #f5f5f5;
+            color: #424242;
+        }
+        
+        @media (max-width: 768px) {
+            .filters-row {
+                flex-direction: column;
+            }
+            
+            .search-box, .date-filter-container {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="css/modern.css">
+</head>
+<body>
+    <!-- شريط التنقل العلوي -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">نظام إدارة شؤون الموظفين</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="dashboard.html">لوحة التحكم</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="employees.html">الموظفين</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="attendance.html">الحضور والانصراف</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="vacations.html">الإجازات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="departments.html">الأقسام</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <div class="dropdown">
+                        <a class="btn btn-outline-light dropdown-toggle" href="#" role="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i>
+                            <span id="currentUserName">مستخدم</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="profile.html">الملف الشخصي</a></li>
+                            <li><a class="dropdown-item" href="settings.html">الإعدادات</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" id="logoutBtn">تسجيل الخروج</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="container mt-4">
+        <!-- عنوان الصفحة وأزرار الإجراءات -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h2>إدارة الإجازات</h2>
+                <p class="text-muted">إدارة طلبات الإجازات للموظفين</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <button class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#newVacationModal">
+                    <i class="bi bi-plus-circle"></i> طلب إجازة جديد
+                </button>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exportModal">
+                    <i class="bi bi-file-earmark-arrow-down"></i> تصدير التقرير
+                </button>
+            </div>
+        </div>
+
+        <!-- بطاقة الملخص -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 col-sm-6 mb-3 mb-md-0">
+                        <div class="text-center">
+                            <h6 class="text-muted">طلبات قيد الانتظار</h6>
+                            <h2 id="pendingVacationsCount">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3 mb-md-0">
+                        <div class="text-center">
+                            <h6 class="text-muted">طلبات تمت الموافقة عليها</h6>
+                            <h2 id="approvedVacationsCount">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-3 mb-md-0">
+                        <div class="text-center">
+                            <h6 class="text-muted">طلبات مرفوضة</h6>
+                            <h2 id="rejectedVacationsCount">0</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="text-center">
+                            <h6 class="text-muted">إجمالي الطلبات</h6>
+                            <h2 id="totalVacationsCount">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- فلاتر البحث -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center filters-row">
+                    <div class="col-md-3 mb-md-0">
+                        <div class="search-box">
+                            <input type="text" class="form-control" id="searchInput" placeholder="البحث عن موظف...">
+                            <i class="bi bi-search search-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-md-0">
+                        <select class="form-select" id="statusFilter">
+                            <option value="">جميع الحالات</option>
+                            <option value="pending">قيد الانتظار</option>
+                            <option value="approved">تمت الموافقة</option>
+                            <option value="rejected">مرفوض</option>
+                            <option value="cancelled">ملغي</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-md-0">
+                        <select class="form-select" id="typeFilter">
+                            <option value="">جميع أنواع الإجازات</option>
+                            <option value="annual">سنوية</option>
+                            <option value="sick">مرضية</option>
+                            <option value="emergency">طارئة</option>
+                            <option value="unpaid">بدون راتب</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 text-md-end">
+                        <button class="btn btn-outline-primary" id="resetFiltersBtn">
+                            <i class="bi bi-arrow-counterclockwise"></i> إعادة تعيين
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- جدول الإجازات -->
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>الموظف</th>
+                                <th>نوع الإجازة</th>
+                                <th>تاريخ البداية</th>
+                                <th>تاريخ النهاية</th>
+                                <th>عدد الأيام</th>
+                                <th>الحالة</th>
+                                <th>تاريخ الطلب</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vacationsTable">
+                            <!-- سيتم ملء هذا الجدول من JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- ترقيم الصفحات -->
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center" id="pagination">
+                        <!-- سيتم ملء ترقيم الصفحات من JavaScript -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة طلب إجازة جديد -->
+    <div class="modal fade" id="newVacationModal" tabindex="-1" aria-labelledby="newVacationModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="newVacationModalLabel">طلب إجازة جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="newVacationForm">
+                        <div class="mb-3">
+                            <label for="vacationEmployeeId" class="form-label">الموظف</label>
+                            <select class="form-select" id="vacationEmployeeId" required>
+                                <option value="">اختر الموظف</option>
+                                <!-- سيتم ملء هذه القائمة من JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="vacationType" class="form-label">نوع الإجازة</label>
+                            <select class="form-select" id="vacationType" required>
+                                <option value="">اختر نوع الإجازة</option>
+                                <option value="annual">سنوية</option>
+                                <option value="sick">مرضية</option>
+                                <option value="emergency">طارئة</option>
+                                <option value="unpaid">بدون راتب</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="vacationStartDate" class="form-label">تاريخ البداية</label>
+                            <input type="date" class="form-control" id="vacationStartDate" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="vacationEndDate" class="form-label">تاريخ النهاية</label>
+                            <input type="date" class="form-control" id="vacationEndDate" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="vacationReason" class="form-label">سبب الإجازة</label>
+                            <textarea class="form-control" id="vacationReason" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="vacationAttachment" class="form-label">المرفقات (اختياري)</label>
+                            <input type="file" class="form-control" id="vacationAttachment">
+                            <div class="form-text">يمكنك إرفاق مستندات داعمة مثل التقارير الطبية</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-success" id="submitVacationBtn">تقديم الطلب</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل الإجازة -->
+    <div class="modal fade" id="vacationDetailsModal" tabindex="-1" aria-labelledby="vacationDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="vacationDetailsModalLabel">تفاصيل الإجازة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">الموظف:</p>
+                            <p class="fw-bold" id="detailsEmployeeName">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">القسم:</p>
+                            <p class="fw-bold" id="detailsDepartment">-</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">نوع الإجازة:</p>
+                            <p class="fw-bold" id="detailsVacationType">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">الحالة:</p>
+                            <p class="fw-bold" id="detailsStatus">-</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">تاريخ البداية:</p>
+                            <p class="fw-bold" id="detailsStartDate">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">تاريخ النهاية:</p>
+                            <p class="fw-bold" id="detailsEndDate">-</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">عدد الأيام:</p>
+                            <p class="fw-bold" id="detailsDays">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 text-muted">تاريخ الطلب:</p>
+                            <p class="fw-bold" id="detailsRequestDate">-</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <p class="mb-1 text-muted">سبب الإجازة:</p>
+                        <p class="fw-bold" id="detailsReason">-</p>
+                    </div>
+                    
+                    <div class="mb-3" id="detailsAttachmentContainer">
+                        <p class="mb-1 text-muted">المرفقات:</p>
+                        <p class="fw-bold" id="detailsAttachment">-</p>
+                    </div>
+                    
+                    <div class="mb-3" id="detailsApprovalContainer">
+                        <p class="mb-1 text-muted">تمت الموافقة/الرفض بواسطة:</p>
+                        <p class="fw-bold" id="detailsApprovalBy">-</p>
+                        <p class="mb-1 text-muted">تاريخ الموافقة/الرفض:</p>
+                        <p class="fw-bold" id="detailsApprovalDate">-</p>
+                        <p class="mb-1 text-muted">ملاحظات:</p>
+                        <p class="fw-bold" id="detailsApprovalNotes">-</p>
+                    </div>
+                </div>
+                <div class="modal-footer" id="detailsModalFooter">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <button type="button" class="btn btn-success" id="approveVacationBtn">موافقة</button>
+                    <button type="button" class="btn btn-danger" id="rejectVacationBtn">رفض</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة رفض الإجازة -->
+    <div class="modal fade" id="rejectVacationModal" tabindex="-1" aria-labelledby="rejectVacationModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="rejectVacationModalLabel">رفض طلب الإجازة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="rejectVacationForm">
+                        <input type="hidden" id="rejectVacationId">
+                        
+                        <div class="mb-3">
+                            <label for="rejectReason" class="form-label">سبب الرفض</label>
+                            <textarea class="form-control" id="rejectReason" rows="3" required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-danger" id="confirmRejectBtn">تأكيد الرفض</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تصدير التقرير -->
+    <div class="modal fade" id="exportModal" tabindex="-1" aria-labelledby="exportModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exportModalLabel">تصدير تقرير الإجازات</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="exportForm">
+                        <div class="mb-3">
+                            <label for="exportStartDate" class="form-label">تاريخ البداية</label>
+                            <input type="date" class="form-control" id="exportStartDate" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="exportEndDate" class="form-label">تاريخ النهاية</label>
+                            <input type="date" class="form-control" id="exportEndDate" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="exportEmployeeId" class="form-label">الموظف</label>
+                            <select class="form-select" id="exportEmployeeId">
+                                <option value="">جميع الموظفين</option>
+                                <!-- سيتم ملء هذه القائمة من JavaScript -->
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="exportVacationType" class="form-label">نوع الإجازة</label>
+                            <select class="form-select" id="exportVacationType">
+                                <option value="">جميع أنواع الإجازات</option>
+                                <option value="annual">سنوية</option>
+                                <option value="sick">مرضية</option>
+                                <option value="emergency">طارئة</option>
+                                <option value="unpaid">بدون راتب</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="exportFormat" class="form-label">صيغة التصدير</label>
+                            <select class="form-select" id="exportFormat" required>
+                                <option value="excel">Excel</option>
+                                <option value="pdf">PDF</option>
+                                <option value="csv">CSV</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" id="exportReportBtn">تصدير</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مكتبات JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // التحقق من تسجيل الدخول
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!currentUser) {
+                // إعادة التوجيه إلى صفحة تسجيل الدخول إذا لم يكن المستخدم مسجل الدخول
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // عرض اسم المستخدم الحالي
+            document.getElementById('currentUserName').textContent = currentUser.name || currentUser.username;
+            
+            // معالجة زر تسجيل الخروج
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                // مسح بيانات الجلسة
+                sessionStorage.removeItem('currentUser');
+                // إعادة التوجيه إلى صفحة تسجيل الدخول
+                window.location.href = 'login.html';
+            });
+            
+            // إعداد بيانات افتراضية إذا لم تكن موجودة
+            initializeDefaultData();
+            
+            // ملء قوائم الموظفين
+            populateEmployeeLists();
+            
+            // تعيين التاريخ الحالي في حقول التاريخ
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('vacationStartDate').value = today;
+            
+            // تعيين تاريخ النهاية الافتراضي (اليوم + 7 أيام)
+            const nextWeek = new Date();
+            nextWeek.setDate(nextWeek.getDate() + 7);
+            document.getElementById('vacationEndDate').value = nextWeek.toISOString().split('T')[0];
+            
+            // تحديث إحصائيات الإجازات
+            updateVacationStats();
+            
+            // عرض سجلات الإجازات
+            displayVacationRecords();
+            
+            // معالجة البحث والفلترة
+            document.getElementById('searchInput').addEventListener('input', function() {
+                displayVacationRecords();
+            });
+            
+            document.getElementById('statusFilter').addEventListener('change', function() {
+                displayVacationRecords();
+            });
+            
+            document.getElementById('typeFilter').addEventListener('change', function() {
+                displayVacationRecords();
+            });
+            
+            document.getElementById('resetFiltersBtn').addEventListener('click', function() {
+                document.getElementById('searchInput').value = '';
+                document.getElementById('statusFilter').value = '';
+                document.getElementById('typeFilter').value = '';
+                displayVacationRecords();
+            });
+            
+            // معالجة تقديم طلب إجازة جديد
+            document.getElementById('submitVacationBtn').addEventListener('click', function() {
+                submitVacationRequest();
+            });
+            
+            // معالجة الموافقة على طلب الإجازة
+            document.getElementById('approveVacationBtn').addEventListener('click', function() {
+                approveVacation();
+            });
+            
+            // معالجة رفض طلب الإجازة
+            document.getElementById('rejectVacationBtn').addEventListener('click', function() {
+                openRejectModal();
+            });
+            
+            document.getElementById('confirmRejectBtn').addEventListener('click', function() {
+                rejectVacation();
+            });
+            
+            // معالجة تصدير التقرير
+            document.getElementById('exportReportBtn').addEventListener('click', function() {
+                exportVacationReport();
+            });
+            
+            // التحقق من تاريخ البداية والنهاية
+            document.getElementById('vacationStartDate').addEventListener('change', function() {
+                validateVacationDates();
+            });
+            
+            document.getElementById('vacationEndDate').addEventListener('change', function() {
+                validateVacationDates();
+            });
+        });
+        
+        // إعداد بيانات افتراضية
+        function initializeDefaultData() {
+            // إعداد بيانات الموظفين الافتراضية إذا لم تكن موجودة
+            if (!localStorage.getItem('employees')) {
+                const defaultEmployees = [
+                    {
+                        id: 1,
+                        name: "أحمد محمد",
+                        employeeId: "EMP001",
+                        city: "الرياض",
+                        department: "تكنولوجيا المعلومات",
+                        registrationDate: "2023-05-15",
+                        email: "ahmed@example.com",
+                        salary: 5000,
+                        age: 30,
+                        active: true
+                    },
+                    {
+                        id: 2,
+                        name: "سارة أحمد",
+                        employeeId: "EMP002",
+                        city: "جدة",
+                        department: "الموارد البشرية",
+                        registrationDate: "2023-05-18",
+                        email: "sara@example.com",
+                        salary: 4500,
+                        age: 28,
+                        active: true
+                    },
+                    {
+                        id: 3,
+                        name: "محمد علي",
+                        employeeId: "EMP003",
+                        city: "الدمام",
+                        department: "المالية",
+                        registrationDate: "2023-05-20",
+                        email: "mohammed@example.com",
+                        salary: 6000,
+                        age: 35,
+                        active: true
+                    }
+                ];
+                localStorage.setItem('employees', JSON.stringify(defaultEmployees));
+            }
+            
+            // إعداد بيانات الإجازات الافتراضية إذا لم تكن موجودة
+            if (!localStorage.getItem('vacations')) {
+                const today = new Date();
+                
+                // تاريخ البداية (اليوم + 3 أيام)
+                const startDate = new Date();
+                startDate.setDate(today.getDate() + 3);
+                const startDateStr = startDate.toISOString().split('T')[0];
+                
+                // تاريخ النهاية (تاريخ البداية + 5 أيام)
+                const endDate = new Date(startDate);
+                endDate.setDate(startDate.getDate() + 5);
+                const endDateStr = endDate.toISOString().split('T')[0];
+                
+                // تاريخ البداية للإجازة الثانية (اليوم + 10 أيام)
+                const startDate2 = new Date();
+                startDate2.setDate(today.getDate() + 10);
+                const startDate2Str = startDate2.toISOString().split('T')[0];
+                
+                // تاريخ النهاية للإجازة الثانية (تاريخ البداية + 2 أيام)
+                const endDate2 = new Date(startDate2);
+                endDate2.setDate(startDate2.getDate() + 2);
+                const endDate2Str = endDate2.toISOString().split('T')[0];
+                
+                // تاريخ البداية للإجازة الثالثة (اليوم - 5 أيام)
+                const startDate3 = new Date();
+                startDate3.setDate(today.getDate() - 5);
+                const startDate3Str = startDate3.toISOString().split('T')[0];
+                
+                // تاريخ النهاية للإجازة الثالثة (تاريخ البداية + 3 أيام)
+                const endDate3 = new Date(startDate3);
+                endDate3.setDate(startDate3.getDate() + 3);
+                const endDate3Str = endDate3.toISOString().split('T')[0];
+                
+                const defaultVacations = [
+                    {
+                        id: 1,
+                        employeeId: "EMP001",
+                        employeeName: "أحمد محمد",
+                        department: "تكنولوجيا المعلومات",
+                        type: "annual",
+                        startDate: startDateStr,
+                        endDate: endDateStr,
+                        days: 6,
+                        reason: "إجازة سنوية",
+                        status: "pending",
+                        requestDate: today.toISOString().split('T')[0],
+                        attachment: "",
+                        approvalBy: "",
+                        approvalDate: "",
+                        approvalNotes: ""
+                    },
+                    {
+                        id: 2,
+                        employeeId: "EMP002",
+                        employeeName: "سارة أحمد",
+                        department: "الموارد البشرية",
+                        type: "sick",
+                        startDate: startDate2Str,
+                        endDate: endDate2Str,
+                        days: 3,
+                        reason: "إجازة مرضية",
+                        status: "approved",
+                        requestDate: today.toISOString().split('T')[0],
+                        attachment: "تقرير طبي.pdf",
+                        approvalBy: "مدير النظام",
+                        approvalDate: today.toISOString().split('T')[0],
+                        approvalNotes: "تمت الموافقة بناءً على التقرير الطبي المرفق"
+                    },
+                    {
+                        id: 3,
+                        employeeId: "EMP003",
+                        employeeName: "محمد علي",
+                        department: "المالية",
+                        type: "emergency",
+                        startDate: startDate3Str,
+                        endDate: endDate3Str,
+                        days: 4,
+                        reason: "ظروف عائلية طارئة",
+                        status: "rejected",
+                        requestDate: startDate3Str,
+                        attachment: "",
+                        approvalBy: "مدير النظام",
+                        approvalDate: startDate3Str,
+                        approvalNotes: "تم الرفض بسبب ضغط العمل في الفترة المطلوبة"
+                    }
+                ];
+                localStorage.setItem('vacations', JSON.stringify(defaultVacations));
+            }
+        }
+        
+        // ملء قوائم الموظفين
+        function populateEmployeeLists() {
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const vacationEmployeeId = document.getElementById('vacationEmployeeId');
+            const exportEmployeeId = document.getElementById('exportEmployeeId');
+            
+            // مسح القوائم
+            vacationEmployeeId.innerHTML = '<option value="">اختر الموظف</option>';
+            exportEmployeeId.innerHTML = '<option value="">جميع الموظفين</option>';
+            
+            // إضافة الموظفين النشطين فقط إلى القوائم
+            employees.filter(emp => emp.active).forEach(employee => {
+                // إضافة إلى قائمة طلب الإجازة
+                const vacationOption = document.createElement('option');
+                vacationOption.value = employee.employeeId;
+                vacationOption.textContent = `${employee.name} (${employee.employeeId})`;
+                vacationEmployeeId.appendChild(vacationOption);
+                
+                // إضافة إلى قائمة تصدير التقرير
+                const exportOption = document.createElement('option');
+                exportOption.value = employee.employeeId;
+                exportOption.textContent = `${employee.name} (${employee.employeeId})`;
+                exportEmployeeId.appendChild(exportOption);
+            });
+        }
+        
+        // تحديث إحصائيات الإجازات
+        function updateVacationStats() {
+            const vacations = JSON.parse(localStorage.getItem('vacations')) || [];
+            
+            // عدد الطلبات قيد الانتظار
+            const pendingCount = vacations.filter(vacation => vacation.status === 'pending').length;
+            document.getElementById('pendingVacationsCount').textContent = pendingCount;
+            
+            // عدد الطلبات التي تمت الموافقة عليها
+            const approvedCount = vacations.filter(vacation => vacation.status === 'approved').length;
+            document.getElementById('approvedVacationsCount').textContent = approvedCount;
+            
+            // عدد الطلبات المرفوضة
+            const rejectedCount = vacations.filter(vacation => vacation.status === 'rejected').length;
+            document.getElementById('rejectedVacationsCount').textContent = rejectedCount;
+            
+            // إجمالي عدد الطلبات
+            document.getElementById('totalVacationsCount').textContent = vacations.length;
+        }
+        
+        // عرض سجلات الإجازات
+        function displayVacationRecords(page = 1) {
+            const vacations = JSON.parse(localStorage.getItem('vacations')) || [];
+            const tableBody = document.getElementById('vacationsTable');
+            const recordsPerPage = 10;
+            
+            // الحصول على قيم البحث والفلترة
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+            
+            // تصفية السجلات
+            const filteredRecords = vacations.filter(vacation => {
+                // تصفية حسب البحث
+                const matchesSearch = 
+                    vacation.employeeName.toLowerCase().includes(searchValue) ||
+                    vacation.employeeId.toLowerCase().includes(searchValue);
+                
+                // تصفية حسب الحالة
+                const matchesStatus = !statusFilter || vacation.status === statusFilter;
+                
+                // تصفية حسب نوع الإجازة
+                const matchesType = !typeFilter || vacation.type === typeFilter;
+                
+                return matchesSearch && matchesStatus && matchesType;
+            });
+            
+            // ترتيب السجلات حسب تاريخ الطلب (الأحدث أولاً)
+            filteredRecords.sort((a, b) => {
+                return new Date(b.requestDate) - new Date(a.requestDate);
+            });
+            
+            // حساب عدد الصفحات
+            const totalPages = Math.ceil(filteredRecords.length / recordsPerPage);
+            
+            // التأكد من أن رقم الصفحة صالح
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+            
+            // حساب مؤشرات السجلات للصفحة الحالية
+            const startIndex = (page - 1) * recordsPerPage;
+            const endIndex = Math.min(startIndex + recordsPerPage, filteredRecords.length);
+            
+            // الحصول على سجلات الصفحة الحالية
+            const pageRecords = filteredRecords.slice(startIndex, endIndex);
+            
+            // مسح الجدول
+            tableBody.innerHTML = '';
+            
+            // إضافة السجلات إلى الجدول
+            pageRecords.forEach((vacation, index) => {
+                const row = document.createElement('tr');
+                
+                // تحديد نص وصنف الحالة
+                let statusText = '';
+                let statusClass = '';
+                switch (vacation.status) {
+                    case 'pending':
+                        statusText = 'قيد الانتظار';
+                        statusClass = 'status-pending';
+                        break;
+                    case 'approved':
+                        statusText = 'تمت الموافقة';
+                        statusClass = 'status-approved';
+                        break;
+                    case 'rejected':
+                        statusText = 'مرفوض';
+                        statusClass = 'status-rejected';
+                        break;
+                    case 'cancelled':
+                        statusText = 'ملغي';
+                        statusClass = 'status-cancelled';
+                        break;
+                }
+                
+                // تحديد نص وصنف نوع الإجازة
+                let typeText = '';
+                let typeClass = '';
+                switch (vacation.type) {
+                    case 'annual':
+                        typeText = 'سنوية';
+                        typeClass = 'vacation-type-annual';
+                        break;
+                    case 'sick':
+                        typeText = 'مرضية';
+                        typeClass = 'vacation-type-sick';
+                        break;
+                    case 'emergency':
+                        typeText = 'طارئة';
+                        typeClass = 'vacation-type-emergency';
+                        break;
+                    case 'unpaid':
+                        typeText = 'بدون راتب';
+                        typeClass = 'vacation-type-unpaid';
+                        break;
+                }
+                
+                row.innerHTML = `
+                    <td>${vacation.employeeName}</td>
+                    <td><span class="vacation-type-badge ${typeClass}">${typeText}</span></td>
+                    <td>${formatDate(vacation.startDate)}</td>
+                    <td>${formatDate(vacation.endDate)}</td>
+                    <td>${vacation.days}</td>
+                    <td><span class="vacation-status ${statusClass}"></span> ${statusText}</td>
+                    <td>${formatDate(vacation.requestDate)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewVacationDetails(${vacation.id})">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // إذا لم يكن هناك سجلات
+            if (pageRecords.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="8" class="text-center py-3">لا توجد سجلات مطابقة للبحث</td>';
+                tableBody.appendChild(row);
+            }
+            
+            // تحديث ترقيم الصفحات
+            updatePagination(page, totalPages);
+        }
+        
+        // تحديث ترقيم الصفحات
+        function updatePagination(currentPage, totalPages) {
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+            
+            // إذا لم يكن هناك صفحات
+            if (totalPages === 0) {
+                return;
+            }
+            
+            // زر الصفحة السابقة
+            const prevItem = document.createElement('li');
+            prevItem.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prevItem.innerHTML = `
+                <a class="page-link" href="#" onclick="displayVacationRecords(${currentPage - 1}); return false;" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            `;
+            pagination.appendChild(prevItem);
+            
+            // أزرار الصفحات
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+            
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const pageItem = document.createElement('li');
+                pageItem.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                pageItem.innerHTML = `
+                    <a class="page-link" href="#" onclick="displayVacationRecords(${i}); return false;">${i}</a>
+                `;
+                pagination.appendChild(pageItem);
+            }
+            
+            // زر الصفحة التالية
+            const nextItem = document.createElement('li');
+            nextItem.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            nextItem.innerHTML = `
+                <a class="page-link" href="#" onclick="displayVacationRecords(${currentPage + 1}); return false;" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            `;
+            pagination.appendChild(nextItem);
+        }
+        
+        // تنسيق التاريخ
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+        
+        // التحقق من تاريخ البداية والنهاية
+        function validateVacationDates() {
+            const startDate = document.getElementById('vacationStartDate').value;
+            const endDate = document.getElementById('vacationEndDate').value;
+            
+            if (startDate && endDate && startDate > endDate) {
+                alert('يجب أن يكون تاريخ البداية قبل تاريخ النهاية');
+                document.getElementById('vacationEndDate').value = startDate;
+            }
+        }
+        
+        // حساب عدد أيام الإجازة
+        function calculateVacationDays(startDate, endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            
+            // حساب الفرق بالأيام
+            const diffTime = Math.abs(end - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 لتضمين يوم البداية ويوم النهاية
+            
+            return diffDays;
+        }
+        
+        // تقديم طلب إجازة جديد
+        function submitVacationRequest() {
+            // الحصول على بيانات النموذج
+            const employeeId = document.getElementById('vacationEmployeeId').value;
+            const type = document.getElementById('vacationType').value;
+            const startDate = document.getElementById('vacationStartDate').value;
+            const endDate = document.getElementById('vacationEndDate').value;
+            const reason = document.getElementById('vacationReason').value;
+            const attachmentInput = document.getElementById('vacationAttachment');
+            
+            // التحقق من صحة البيانات
+            if (!employeeId || !type || !startDate || !endDate) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // التحقق من أن تاريخ البداية قبل تاريخ النهاية
+            if (startDate > endDate) {
+                alert('يجب أن يكون تاريخ البداية قبل تاريخ النهاية');
+                return;
+            }
+            
+            // الحصول على الموظف
+            const employees = JSON.parse(localStorage.getItem('employees')) || [];
+            const employee = employees.find(emp => emp.employeeId === employeeId);
+            
+            if (!employee) {
+                alert('الموظف غير موجود');
+                return;
+            }
+            
+            // حساب عدد أيام الإجازة
+            const days = calculateVacationDays(startDate, endDate);
+            
+            // الحصول على اسم الملف المرفق (إن وجد)
+            let attachmentName = '';
+            if (attachmentInput.files.length > 0) {
+                attachmentName = attachmentInput.files[0].name;
+            }
+            
+            // الحصول على سجلات الإجازات
+            const vacations = JSON.parse(localStorage.getItem('vacations')) || [];
+            
+            // إنشاء سجل جديد
+            const newId = vacations.length > 0 ? Math.max(...vacations.map(vacation => vacation.id)) + 1 : 1;
+            
+            const newVacation = {
+                id: newId,
+                employeeId,
+                employeeName: employee.name,
+                department: employee.department,
+                type,
+                startDate,
+                endDate,
+                days,
+                reason,
+                status: 'pending',
+                requestDate: new Date().toISOString().split('T')[0],
+                attachment: attachmentName,
+                approvalBy: '',
+                approvalDate: '',
+                approvalNotes: ''
+            };
+            
+            // إضافة السجل الجديد
+            vacations.push(newVacation);
+            
+            // حفظ التغييرات
+            localStorage.setItem('vacations', JSON.stringify(vacations));
+            
+            // إضافة نشاط جديد
+            addActivity('vacation', 'طلب إجازة جديد', `تم تقديم طلب إجازة جديد: ${employee.name}`);
+            
+            // إغلاق النافذة
+            const newVacationModal = bootstrap.Modal.getInstance(document.getElementById('newVacationModal'));
+            newVacationModal.hide();
+            
+            // مسح النموذج
+            document.getElementById('newVacationForm').reset();
+            
+            // تحديث إحصائيات الإجازات
+            updateVacationStats();
+            
+            // تحديث عرض سجلات الإجازات
+            displayVacationRecords();
+        }
+        
+        // عرض تفاصيل الإجازة
+        function viewVacationDetails(id) {
+            const vacations = JSON.parse(localStorage.getItem('vacations')) || [];
+            const vacation = vacations.find(vac => vac.id === id);
+            
+            if (!vacation) {
+                alert('الإجازة غير موجودة');
+                return;
+            }
+            
+            // تحديد نص نوع الإجازة
+            let typeText = '';
+            switch (vacation.type) {
+                case 'annual':
+                    typeText = 'سنوية';
+                    break;
+                case 'sick':
+                    typeText = 'مرضية';
+                    break;
+                case 'emergency':
+                    typeText = 'طارئة';
+                    break;
+                case 'unpaid':
+                    typeText = 'بدون راتب';
+                    break;
+            }
+            
+            // تحديد نص الحالة
+            let statusText = '';
+            switch (vacation.status) {
+                case 'pending':
+                    statusText = 'قيد الانتظار';
+                    break;
+                case 'approved':
+                    statusText = 'تمت الموافقة';
+                    break;
+                case 'rejected':
+                    statusText = 'مرفوض';
+                    break;
+                case 'cancelled':
+                    statusText = 'ملغي';
+                    break;
+            }
+            
+            // ملء بيانات التفاصيل
+            document.getElementById('detailsEmployeeName').textContent = vacation.employeeName;
+            document.getElementById('detailsDepartment').textContent = vacation.department;
+            document.getElementById('detailsVacationType').textContent = typeText;
+            document.getElementById('detailsStatus').textContent = statusText;
+            document.getElementById('detailsStartDate').textContent = formatDate(vacation.startDate);
+            document.getElementById('detailsEndDate').textContent = formatDate(vacation.endDate);
+            document.getElementById('detailsDays').textContent = vacation.days;
+            document.getElementById('detailsRequestDate').textContent = formatDate(vacation.requestDate);
+            document.getElementById('detailsReason').textContent = vacation.reason || '-';
+            
+            // عرض المرفقات إذا وجدت
+            if (vacation.attachment) {
+                document.getElementById('detailsAttachment').textContent = vacation.attachment;
+                document.getElementById('detailsAttachmentContainer').style.display = 'block';
+            } else {
+                document.getElementById('detailsAttachment').textContent = 'لا توجد مرفقات';
+                document.getElementById('detailsAttachmentContainer').style.display = 'block';
+            }
+            
+            // عرض بيانات الموافقة/الرفض إذا كانت الحالة ليست قيد الانتظار
+            if (vacation.status !== 'pending') {
+                document.getElementById('detailsApprovalBy').textContent = vacation.approvalBy || '-';
+                document.getElementById('detailsApprovalDate').textContent = vacation.approvalDate ? formatDate(vacation.approvalDate) : '-';
+                document.getElementById('detailsApprovalNotes').textContent = vacation.approvalNotes || '-';
+                document.getElementById('detailsApprovalContainer').style.display = 'block';
+                
+                // إخفاء أزرار الموافقة والرفض
+                document.getElementById('approveVacationBtn').style.display = 'none';
+                document.getElementById('rejectVacationBtn').style.display = 'none';
+            } else {
+                document.getElementById('detailsApprovalContainer').style.display = 'none';
+                
+                // عرض أزرار الموافقة والرفض
+                document.getElementById('approveVacationBtn').style.display = 'inline-block';
+                document.getElementById('rejectVacationBtn').style.display = 'inline-block';
+                
+                // تخزين معرف الإجازة للاستخدام في الموافقة أو الرفض
+                document.getElementById('approveVacationBtn').setAttribute('data-vacation-id', vacation.id);
+                document.getElementById('rejectVacationBtn').setAttribute('data-vacation-id', vacation.id);
+            }
+            
+            // فتح النافذة
+            const detailsModal = new bootstrap.Modal(document.getElementById('vacationDetailsModal'));
+            detailsModal.show();
+        }
+        
+        // الموافقة على طلب الإجازة
+        function approveVacation() {
+            // الحصول على معرف الإجازة
+            const vacationId = parseInt(document.getElementById('approveVacationBtn').getAttribute('data-vacation-id'));
+            
+            // الحصول على سجلات الإجازات
+            const vacations = JSON.parse(localStorage.getItem('vacations')) || [];
+            
+            // البحث عن الإجازة
+            const vacationIndex = vacations.findIndex(vac => vac.id === vacationId);
+            
+            if (vacationIndex === -1) {
+                alert('الإجازة غير موجودة');
+                return;
+            }
+            
+            // الحصول على المستخدم الحالي
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            
+            // تحديث حالة الإجازة
+            vacations[vacationIndex].status = 'approved';
+            vacations[vacationIndex].approvalBy = currentUser.name || currentUser.username;
+            vacations[vacationIndex].approvalDate = new Date().toISOString().split('T')[0];
+            vacations[vacationIndex].approvalNotes = 'تمت الموافقة على الطلب';
+            
+            // حفظ التغييرات
+            localStorage.setItem('vacations', JSON.stringify(vacations));
+            
+            // إضافة نشاط جديد
+            addActivity('vacation', 'الموافقة على طلب إجازة', `تمت الموافقة على طلب إجازة: ${vacations[vacationIndex].employeeName}`);
+            
+            // إغلاق النافذة
+            const detailsModal = bootstrap.Modal.getInstance(document.getElementById('vacationDetailsModal'));
+            detailsModal.hide();
+            
+            // تحديث إحصائيات الإجازات
+            updateVacationStats();
+            
+            // تحديث عرض سجلات الإجازات
+            displayVacationRecords();
+        }
+        
+        // فتح نافذة رفض الإجازة
+        function openRejectModal() {
+            // الحصول على معرف الإجازة
+            const vacationId = parseInt(document.getElementById('rejectVacationBtn').getAttribute('data-vacation-id'));
+            
+            // تخزين معرف الإجازة في نموذج الرفض
+            document.getElementById('rejectVacationId').value = vacationId;
+            
+            // إغلاق نافذة التفاصيل
+            const detailsModal = bootstrap.Modal.getInstance(document.getElementById('vacationDetailsModal'));
+            detailsModal.hide();
+            
+            // فتح نافذة الرفض
+            const rejectModal = new bootstrap.Modal(document.getElementById('rejectVacationModal'));
+            rejectModal.show();
+        }
+        
+        // رفض طلب الإجازة
+        function rejectVacation() {
+            // الحصول على معرف الإجازة وسبب الرفض
+            const vacationId = parseInt(document.getElementById('rejectVacationId').value);
+            const rejectReason = document.getElementById('rejectReason').value;
+            
+            // التحقق من صحة البيانات
+            if (!rejectReason) {
+                alert('يرجى إدخال سبب الرفض');
+                return;
+            }
+            
+            // الحصول على سجلات الإجازات
+            const vacations = JSON.parse(localStorage.getItem('vacations')) || [];
+            
+            // البحث عن الإجازة
+            const vacationIndex = vacations.findIndex(vac => vac.id === vacationId);
+            
+            if (vacationIndex === -1) {
+                alert('الإجازة غير موجودة');
+                return;
+            }
+            
+            // الحصول على المستخدم الحالي
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            
+            // تحديث حالة الإجازة
+            vacations[vacationIndex].status = 'rejected';
+            vacations[vacationIndex].approvalBy = currentUser.name || currentUser.username;
+            vacations[vacationIndex].approvalDate = new Date().toISOString().split('T')[0];
+            vacations[vacationIndex].approvalNotes = rejectReason;
+            
+            // حفظ التغييرات
+            localStorage.setItem('vacations', JSON.stringify(vacations));
+            
+            // إضافة نشاط جديد
+            addActivity('vacation', 'رفض طلب إجازة', `تم رفض طلب إجازة: ${vacations[vacationIndex].employeeName}`);
+            
+            // إغلاق النافذة
+            const rejectModal = bootstrap.Modal.getInstance(document.getElementById('rejectVacationModal'));
+            rejectModal.hide();
+            
+            // مسح النموذج
+            document.getElementById('rejectVacationForm').reset();
+            
+            // تحديث إحصائيات الإجازات
+            updateVacationStats();
+            
+            // تحديث عرض سجلات الإجازات
+            displayVacationRecords();
+        }
+        
+        // تصدير تقرير الإجازات
+        function exportVacationReport() {
+            // الحصول على بيانات النموذج
+            const startDate = document.getElementById('exportStartDate').value;
+            const endDate = document.getElementById('exportEndDate').value;
+            const employeeId = document.getElementById('exportEmployeeId').value;
+            const vacationType = document.getElementById('exportVacationType').value;
+            const format = document.getElementById('exportFormat').value;
+            
+            // التحقق من صحة البيانات
+            if (!startDate || !endDate || !format) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+            
+            // التحقق من أن تاريخ البداية قبل تاريخ النهاية
+            if (startDate > endDate) {
+                alert('يجب أن يكون تاريخ البداية قبل تاريخ النهاية');
+                return;
+            }
+            
+            // في تطبيق حقيقي، هنا سيتم تصدير التقرير
+            // لكن في هذا المثال، سنعرض رسالة فقط
+            
+            // إغلاق النافذة
+            const exportModal = bootstrap.Modal.getInstance(document.getElementById('exportModal'));
+            exportModal.hide();
+            
+            // عرض رسالة نجاح
+            alert(`تم تصدير تقرير الإجازات بنجاح بصيغة ${format.toUpperCase()}`);
+            
+            // مسح النموذج
+            document.getElementById('exportForm').reset();
+        }
+        
+        // إضافة نشاط جديد
+        function addActivity(type, action, details) {
+            const activities = JSON.parse(localStorage.getItem('activities')) || [];
+            
+            // إنشاء نشاط جديد
+            const newActivity = {
+                id: activities.length > 0 ? Math.max(...activities.map(act => act.id)) + 1 : 1,
+                type,
+                action,
+                details,
+                timestamp: new Date().toISOString()
+            };
+            
+            // إضافة النشاط إلى القائمة
+            activities.push(newActivity);
+            
+            // الاحتفاظ بآخر 100 نشاط فقط
+            if (activities.length > 100) {
+                activities.shift();
+            }
+            
+            // حفظ التغييرات
+            localStorage.setItem('activities', JSON.stringify(activities));
+        }
+    </script>
+</body>
+</html>
